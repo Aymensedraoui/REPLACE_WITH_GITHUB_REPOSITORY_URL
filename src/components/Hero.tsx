@@ -1,79 +1,117 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Phone, ChevronRight } from 'lucide-react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { MessageCircle, ChevronDown } from 'lucide-react';
+import { LUXURY_EASE, WHATSAPP_LINK } from '../lib/constants';
 
 const Hero: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
+
+  const y1 = useTransform(scrollY, [0, 500], [0, shouldReduceMotion ? 0 : 200]);
+  const y2 = useTransform(scrollY, [0, 500], [0, shouldReduceMotion ? 0 : -150]);
+  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+
+  const initialY = shouldReduceMotion ? 0 : 30;
+  const initialOpacity = 0;
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      {/* Background Elements */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(198,142,94,0.08),transparent_70%)]" />
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            opacity: [0.3, 0.5, 0.3]
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-caramel/10 rounded-full blur-[120px]"
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-luxury-black">
+      {/* Background Cinematic Image */}
+      <motion.div
+        style={{ y: y1 }}
+        className="absolute inset-0 z-0"
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-luxury-black/40 via-luxury-black/20 to-luxury-black z-10" />
+        <img
+          src="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=2000"
+          alt="Luxury Cookies"
+          className="w-full h-full object-cover opacity-60 scale-110"
         />
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.2, 0.4, 0.2]
-          }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-brand-cocoa/30 rounded-full blur-[150px]"
-        />
-      </div>
+      </motion.div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="inline-block text-brand-caramel tracking-[0.3em] uppercase text-xs mb-6 font-medium">
-            Maison de douceurs · Rabat & Témara
-          </span>
-          <h1 className="text-5xl md:text-8xl font-serif text-brand-cream leading-[1.1] mb-8">
-            L'Art de la <br />
-            <span className="italic text-brand-caramel">Haute Pâtisserie</span>
-          </h1>
-          <p className="max-w-2xl mx-auto text-brand-cream/60 text-lg md:text-xl font-light mb-12 leading-relaxed">
-            Experience the pinnacle of artisanal Moroccan sweets. <br className="hidden md:block" />
-            Handcrafted Signature Cookies and exquisite Stuffed Dates made for the refined palate.
-          </p>
+      {/* Floating Decorative Elements */}
+      <motion.div
+        style={{ y: y2 }}
+        className="absolute inset-0 z-10 pointer-events-none"
+      >
+        <div className="absolute top-[20%] left-[10%] w-[30vw] h-[30vw] bg-brand-caramel/10 rounded-full blur-[120px] motion-safe:animate-subtle-pulse" />
+        <div className="absolute bottom-[10%] right-[5%] w-[40vw] h-[40vw] bg-brand-cocoa/20 rounded-full blur-[150px] motion-safe:animate-subtle-pulse" style={{ animationDelay: '-2s' }} />
+      </motion.div>
 
-          <div className="flex flex-col md:flex-row items-center justify-center gap-6">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 pt-20">
+        <div className="flex flex-col items-center text-center">
+          <motion.div
+            initial={{ opacity: initialOpacity, y: initialY }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0.8 : 1.5, ease: LUXURY_EASE }}
+            className="mb-8"
+          >
+            <span className="inline-block text-brand-caramel tracking-[0.5em] uppercase text-[10px] md:text-xs font-semibold mb-4 border-b border-brand-caramel/30 pb-2">
+              Édition Limitée · Rabat & Témara
+            </span>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: initialOpacity, y: shouldReduceMotion ? 0 : 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0.8 : 1.5, delay: 0.2, ease: LUXURY_EASE }}
+            className="text-5xl md:text-9xl font-serif text-brand-cream leading-[0.9] mb-8"
+          >
+            L'Éclat de la <br />
+            <span className="italic text-brand-caramel font-normal">Douceur</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: initialOpacity }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: shouldReduceMotion ? 1 : 2, delay: 0.6, ease: LUXURY_EASE }}
+            className="max-w-2xl mx-auto text-brand-cream/70 text-lg md:text-2xl font-light mb-14 leading-relaxed tracking-wide"
+          >
+            Maison Zey’s Sweetness réinvente la pâtisserie artisanale.
+            Découvrez nos Signature Cookies et Dattes Farcies d'exception.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: initialOpacity, y: shouldReduceMotion ? 0 : 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0.5 : 1, delay: 1, ease: LUXURY_EASE }}
+            className="flex flex-col md:flex-row items-center gap-8"
+          >
             <motion.a
-              href="https://wa.me/212600000000"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.98 }}
-              className="luxury-button-primary flex items-center gap-3 w-full md:w-auto justify-center"
+              href={WHATSAPP_LINK}
+              whileHover={shouldReduceMotion ? {} : { scale: 1.05, backgroundColor: '#D4A373' }}
+              whileTap={shouldReduceMotion ? {} : { scale: 0.98 }}
+              className="luxury-button-primary flex items-center gap-4 px-10 py-5"
             >
-              <Phone size={18} />
-              <span>Commandez sur WhatsApp</span>
+              <MessageCircle size={20} />
+              <span>Réserver une collection</span>
             </motion.a>
+
             <motion.a
               href="#products"
-              whileHover={{ x: 5 }}
-              className="group text-brand-cream flex items-center gap-2 font-medium tracking-wide"
+              whileHover={shouldReduceMotion ? {} : { x: 10 }}
+              className="group text-brand-cream flex items-center gap-4 text-xs uppercase tracking-[0.3em] font-bold"
             >
-              Découvrir nos créations
-              <ChevronRight size={18} className="text-brand-caramel transition-transform group-hover:translate-x-1" />
+              Voir les créations
+              <div className="w-12 h-px bg-brand-caramel/50 group-hover:w-16 transition-all duration-500" />
             </motion.a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Floating Elements/Visual Cues */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2">
+      {/* Scroll Indicator */}
+      <motion.div
+        style={{ opacity }}
+        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-4"
+      >
+        <span className="text-[10px] uppercase tracking-[0.4em] text-brand-caramel/60 vertical-text h-20">Scroll</span>
         <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="w-px h-12 bg-gradient-to-b from-brand-caramel to-transparent"
-        />
-      </div>
+          animate={shouldReduceMotion ? {} : { y: [0, 10, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <ChevronDown size={20} className="text-brand-caramel/50" />
+        </motion.div>
+      </motion.div>
     </section>
   );
 };
