@@ -1,6 +1,7 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { LUXURY_EASE, WHATSAPP_LINK } from '../lib/constants';
 
 interface Product {
   id: number;
@@ -15,7 +16,7 @@ const products: Product[] = [
   {
     id: 1,
     name: 'Signature Cookie',
-    description: 'Chocolate Noir & Noix de Pécan',
+    description: 'Chocolat Noir & Noix de Pécan',
     price: 'Sur Devis',
     image: 'https://images.unsplash.com/photo-1499636136210-65422ff04a52?auto=format&fit=crop&q=80&w=800',
     details: ['Chocolat noir 70%', 'Noix de pécan torréfiées', 'Fleur de sel de Guérande']
@@ -30,107 +31,146 @@ const products: Product[] = [
   }
 ];
 
+const ProductCard: React.FC<{ product: Product; index: number }> = ({ product, index }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const mouseXSpring = useSpring(x);
+  const mouseYSpring = useSpring(y);
+
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["7deg", "-7deg"]);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-7deg", "7deg"]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current || shouldReduceMotion) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const xPct = mouseX / width - 0.5;
+    const yPct = mouseY / height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 1, ease: LUXURY_EASE, delay: index * 0.2 }}
+      className="group perspective-1000"
+    >
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          rotateX: shouldReduceMotion ? 0 : rotateX,
+          rotateY: shouldReduceMotion ? 0 : rotateY,
+          transformStyle: "preserve-3d",
+        }}
+        className="relative aspect-[4/5] overflow-hidden glass-card rounded-2xl mb-10"
+      >
+        <motion.div
+          className="w-full h-full relative"
+          style={{ transform: "translateZ(50px)" }}
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="w-full h-full object-cover opacity-70 group-hover:opacity-90 transition-opacity duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-luxury-black via-luxury-black/20 to-transparent opacity-60" />
+        </motion.div>
+
+        {/* Content Overlay */}
+        <div
+          className="absolute inset-0 p-10 flex flex-col justify-end"
+          style={{ transform: "translateZ(80px)" }}
+        >
+          <div className="flex flex-wrap gap-2 mb-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+            {product.details.map((detail) => (
+              <span key={detail} className="text-[9px] uppercase tracking-widest bg-white/10 backdrop-blur-md px-3 py-1.5 text-brand-cream border border-white/10 rounded-full">
+                {detail}
+              </span>
+            ))}
+          </div>
+
+          <div className="space-y-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 ease-out">
+            <h3 className="text-3xl md:text-4xl font-serif text-brand-cream">{product.name}</h3>
+            <p className="text-brand-caramel italic font-light">{product.description}</p>
+          </div>
+        </div>
+
+        {/* Interactive Glow */}
+        <motion.div
+          className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-500"
+          style={{
+            background: useTransform(
+              [mouseXSpring, mouseYSpring],
+              ([x, y]) => `radial-gradient(600px circle at ${(Number(x) + 0.5) * 100}% ${(Number(y) + 0.5) * 100}%, rgba(198, 142, 94, 0.15), transparent 40%)`
+            ),
+          }}
+        />
+      </motion.div>
+
+      <div className="flex justify-between items-end">
+        <div className="space-y-4">
+          <span className="text-brand-cream/40 text-xs font-serif italic tracking-widest">{product.price}</span>
+          <motion.a
+            href={WHATSAPP_LINK}
+            className="flex items-center gap-4 text-brand-cream group/link"
+          >
+            <span className="text-[10px] uppercase tracking-[0.4em] font-bold">Commander</span>
+            <div className="w-12 h-px bg-brand-caramel/30 group-hover/link:w-20 group-hover/link:bg-brand-caramel transition-all duration-500" />
+            <ArrowRight size={14} className="text-brand-caramel group-hover/link:translate-x-1 transition-transform" />
+          </motion.a>
+        </div>
+
+        <div className="w-12 h-12 rounded-full border border-white/5 flex items-center justify-center text-brand-caramel/20 group-hover:text-brand-caramel/100 group-hover:border-brand-caramel/30 transition-all duration-700">
+          <Sparkles size={16} />
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 const Products: React.FC = () => {
   return (
-    <section id="products" className="py-32 px-6 bg-luxury-black relative overflow-hidden">
+    <section id="products" className="py-40 px-6 bg-luxury-black relative">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+        <div className="max-w-3xl mb-32">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, ease: LUXURY_EASE }}
           >
-            <span className="text-brand-caramel tracking-widest uppercase text-xs mb-4 block font-medium">Les Incontournables</span>
-            <h2 className="text-4xl md:text-6xl font-serif text-brand-cream italic">Nos Créations Signatures</h2>
+            <span className="text-brand-caramel tracking-[0.5em] uppercase text-[10px] mb-6 block font-bold">La Collection Signature</span>
+            <h2 className="text-5xl md:text-7xl font-serif text-brand-cream leading-tight mb-8">
+              L'Excellence dans <br />
+              <span className="italic text-brand-caramel">chaque détail</span>
+            </h2>
+            <p className="text-brand-cream/50 text-lg font-light leading-relaxed max-w-xl">
+              Une sélection méticuleuse de nos créations les plus emblématiques,
+              où le savoir-faire traditionnel rencontre l'innovation gourmande.
+            </p>
           </motion.div>
-          <motion.p
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            className="max-w-md text-brand-cream/50 font-light leading-relaxed"
-          >
-            Chaque pièce est une œuvre d'art, confectionnée à la main avec les ingrédients les plus nobles pour une expérience gustative inoubliable.
-          </motion.p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 md:gap-32">
           {products.map((product, index) => (
-            <motion.div
-              key={product.id}
-              initial={{ opacity: 0, y: 100 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: index * 0.1 }}
-              className="group"
-            >
-              <div className="relative aspect-[4/5] overflow-hidden glass-card mb-8">
-                <motion.div
-                  className="w-full h-full"
-                  whileHover={{ scale: 1.08 }}
-                  transition={{ duration: 1.2, ease: [0.33, 1, 0.68, 1] }}
-                >
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-1000"
-                  />
-                </motion.div>
-
-                <div className="absolute inset-0 bg-gradient-to-t from-luxury-black via-transparent to-transparent opacity-80 group-hover:opacity-40 transition-opacity duration-1000" />
-
-                <div className="absolute inset-0 pointer-events-none border-2 border-brand-caramel/0 group-hover:border-brand-caramel/20 transition-all duration-1000" />
-
-                <div className="absolute bottom-8 left-8 right-8 overflow-hidden">
-                  <motion.div
-                    initial={{ y: 100 }}
-                    whileInView={{ y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.5 + index * 0.1, duration: 0.8 }}
-                    className="flex flex-wrap gap-2"
-                  >
-                    {product.details.map((detail) => (
-                      <span key={detail} className="text-[10px] uppercase tracking-wider bg-white/10 backdrop-blur-md px-3 py-1 text-brand-cream/80 border border-white/5">
-                        {detail}
-                      </span>
-                    ))}
-                  </motion.div>
-                </div>
-
-                {/* Hover Glow */}
-                <div className="absolute -inset-10 bg-brand-caramel/5 blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-              </div>
-
-              <div className="flex justify-between items-start mb-6">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  transition={{ delay: 0.3 + index * 0.1 }}
-                >
-                  <h3 className="text-3xl font-serif text-brand-cream mb-2 group-hover:text-brand-caramel transition-colors duration-500">{product.name}</h3>
-                  <p className="text-brand-caramel italic font-light tracking-wide">{product.description}</p>
-                </motion.div>
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  transition={{ delay: 0.4 + index * 0.1 }}
-                  className="text-brand-cream/40 text-sm font-serif"
-                >
-                  {product.price}
-                </motion.span>
-              </div>
-
-              <motion.a
-                href="https://wa.me/212600000000"
-                whileHover={{ x: 10 }}
-                className="flex items-center gap-3 text-brand-cream hover:text-brand-caramel transition-colors group/link"
-              >
-                <span className="text-sm uppercase tracking-[0.3em] font-bold">Commander via WhatsApp</span>
-                <div className="w-8 h-px bg-brand-caramel/50 group-hover/link:w-12 transition-all duration-500" />
-                <ArrowRight size={16} className="text-brand-caramel" />
-              </motion.a>
-            </motion.div>
+            <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
       </div>
